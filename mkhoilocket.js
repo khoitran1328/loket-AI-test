@@ -1,4 +1,4 @@
-const $ = new Env('LocketAI_Unlocked');
+const $ = new Env('Locket_Full_Unlocked');
 
 function handleRevenueCat() {
     let body = $response.body;
@@ -6,6 +6,7 @@ function handleRevenueCat() {
     try {
         let obj = JSON.parse(body);
         if (obj.subscriber) {
+            // Mở khóa gói Gold Lifetime và các gói phổ biến
             obj.subscriber.entitlements = {
                 "Gold": { "expires_date": "2099-12-31T23:59:59Z", "product_identifier": "locket_gold_lifetime", "purchase_date": "2024-01-01T00:00:00Z" },
                 "premium": { "expires_date": "2099-12-31T23:59:59Z", "product_identifier": "locket_premium", "purchase_date": "2024-01-01T00:00:00Z" },
@@ -26,23 +27,27 @@ function handleFirebaseConfig() {
     if (!body) return $done({});
     try {
         let obj = JSON.parse(body);
+        // Danh sách các key cần bật để mở khóa tính năng
+        const premiumKeys = [
+            'is_gold', 'is_premium', 'enable_filters', 'enable_gold_filters',
+            'enable_premium_filters', 'show_gold_frames', 'show_premium_frames',
+            'gold_subscription', 'gold_lifetime', 'premium_subscription',
+            'enable_locket_gold', 'enable_locket_premium', 'is_locket_gold',
+            'max_upload_video_duration', 'max_video_duration', 'max_video_upload_duration',
+            'video_length', 'max_video_length', 'video_duration_limit'
+        ];
         if (obj.entries) {
             obj.entries = obj.entries.map(entry => {
-                const premiumKeys = [
-                    'is_gold', 'is_premium', 'enable_filters', 'enable_gold_filters',
-                    'enable_premium_filters', 'show_gold_frames', 'show_premium_frames',
-                    'gold_subscription', 'gold_lifetime', 'premium_subscription',
-                    'enable_locket_gold', 'enable_locket_premium', 'is_locket_gold',
-                    'max_upload_video_duration', 'max_video_duration', 'max_video_upload_duration'
-                ];
                 if (premiumKeys.includes(entry.key)) { entry.value = "true"; }
                 return entry;
             });
         }
         if (obj.config) {
+            // Cấu hình các giá trị mở khóa
             obj.config.enable_gold = true; obj.config.enable_premium = true;
             obj.config.enable_filters = true; obj.config.show_gold_frames = true;
-            obj.config.show_premium_frames = true; obj.config.max_video_duration = 60;
+            obj.config.show_premium_frames = true; obj.config.max_video_duration = 45; // Video 45 giây
+            obj.config.video_length = 45;
         }
         $done({ body: JSON.stringify(obj) });
     } catch (e) { $done({}); }
